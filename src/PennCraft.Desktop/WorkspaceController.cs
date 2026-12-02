@@ -61,7 +61,7 @@ internal sealed partial class WorkspaceController : IDisposable
             () => pens.Select(pen => new PenTrayEntry(pen.PenTitle, pen.UserVisible, pen.ShowPen, pen.HidePen, pen.ResetPosition)),
             () => pens.ForEach(pen => pen.ShowPen()), () => pens.ForEach(pen => pen.HidePen()),
             () => { if (!WorkspaceBusy) CreatePen(null); }, () => settings.CreationEnabled, ToggleCreation, Exit, ArrangePens, UndoLayout, CanUndoLayout,
-            SaveCurrentLayout, ManageSavedLayouts, UndoSavedLayout, CanUndoSavedLayout, () => new AboutDialog().ShowDialog(), ManageMonitorProfiles, RecoverPensToScreen);
+            SaveCurrentLayout, ManageSavedLayouts, UndoSavedLayout, CanUndoSavedLayout, () => new AboutDialog().ShowDialog(), ManageMonitorProfiles, RecoverPensToScreen, OpenSettings);
         StartDisplayMonitoring();
     }
 
@@ -80,6 +80,7 @@ internal sealed partial class WorkspaceController : IDisposable
         pen.CanUndoSavedLayout = CanUndoSavedLayout;
         pen.MonitorProfilesRequested = ManageMonitorProfiles;
         pen.RecoverPensRequested = RecoverPensToScreen;
+        pen.SettingsRequested = OpenSettings;
         pens.Add(pen);
         pen.SettingsSaved += (_, _) => RearmOrganizationOffer(pen);
         pen.Show();
@@ -171,16 +172,8 @@ internal sealed partial class WorkspaceController : IDisposable
     private void ToggleCreation()
     {
         if (organizationBusy) return;
-        var next = settings with { CreationEnabled = !settings.CreationEnabled };
-        try { store.Save(next); }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-        {
+        if (!SaveCreationPreference(!settings.CreationEnabled))
             MessageBox.Show("The desktop creation preference could not be saved.", "PennCraft");
-            return;
-        }
-        settings = next;
-        gesture.Enabled = settings.CreationEnabled;
-        DismissPreview();
     }
 
     private void Exit()

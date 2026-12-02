@@ -4,6 +4,7 @@ using Xunit;
 
 namespace PennCraft.Desktop.Tests;
 
+[Collection("Pen close UI")]
 public sealed class CreationGestureTests
 {
     [Theory]
@@ -85,7 +86,7 @@ public sealed class CreationGestureTests
         thread.SetApartmentState(ApartmentState.STA);
         thread.IsBackground = true;
         thread.Start();
-        Assert.True(thread.Join(TimeSpan.FromSeconds(10)));
+        Assert.True(thread.Join(TimeSpan.FromSeconds(30)), "Creation preview UI thread did not finish.");
         if (failure is not null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
     }
 }

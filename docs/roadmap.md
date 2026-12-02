@@ -57,3 +57,7 @@ Branding, version/About, opt-in first-run organization, error logging, unsigned 
 ## Milestone 0.16
 
 Associate saved layouts with exact monitor setups, offer confirmation when a matching setup returns, and automatically recover inaccessible Pens without unhiding containers or overwriting saved arrangements. Tabs remain deferred. See [usage and checks](milestone-0.16.md).
+
+## Milestone 0.17
+
+Shared Settings with opt-in Windows startup and duplicate-launch activation, persistent per-container item sorting, and live empty/full Recycle Bin icons. Tabs remain deferred. See [usage and checks](milestone-0.17.md).

@@ -9,7 +9,8 @@ public partial class App : Application
     // Configure DPI before either desktop UI stack creates a window.
     static App() => System.Windows.Forms.Application.SetHighDpiMode(System.Windows.Forms.HighDpiMode.PerMonitorV2);
 
-    private FileStream? instanceLock;
+    private ApplicationInstance? instance;
+    private readonly System.Windows.Threading.DispatcherTimer activationTimer = new() { Interval = TimeSpan.FromMilliseconds(300) };
     private Mutex? installerMutex;
     private WorkspaceController? workspace;
     private bool reportingFailure;
@@ -22,7 +23,8 @@ public partial class App : Application
             Shutdown(await ReleaseSmokeTest.RunAsync(smokeReport));
             return;
         }
-        if (e.Args.Length != 0)
+        var startupLaunch = e.Args is ["--startup"];
+        if (e.Args.Length != 0 && !startupLaunch)
         {
             MessageBox.Show("PennCraft does not recognize these command-line arguments.", "PennCraft");
             Shutdown(2);
@@ -37,15 +39,23 @@ public partial class App : Application
             Diagnostics.Write("Fatal process error: " + args.ExceptionObject);
         try
         {
-            Directory.CreateDirectory(AppInfo.DataDirectory);
-            instanceLock = new FileStream(Path.Combine(AppInfo.DataDirectory, "instance.lock"),
-                FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+            instance = new ApplicationInstance(AppInfo.DataDirectory, ApplicationInstance.ActivationName);
             installerMutex = new Mutex(false, AppInfo.AppMutexName);
         }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        catch (IOException exception) when (ApplicationInstance.IsSharingViolation(exception))
         {
-            MessageBox.Show("PennCraft could not acquire its application lock. Close any other instance and check access to its settings folder.",
-                "PennCraft", MessageBoxButton.OK, MessageBoxImage.Information);
+            var activated = !startupLaunch && await ApplicationInstance.RequestActivationAsync(ApplicationInstance.ActivationName);
+            if (!startupLaunch && !activated)
+                MessageBox.Show("PennCraft is already running. Use its notification-area icon to open Settings or exit the running copy before updating.",
+                    "PennCraft", MessageBoxButton.OK, MessageBoxImage.Information);
+            Shutdown();
+            return;
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or System.Security.SecurityException)
+        {
+            Diagnostics.Write("Application lock failed: " + exception);
+            MessageBox.Show("PennCraft cannot access its settings folder: " + AppInfo.DataDirectory
+                + Environment.NewLine + exception.Message, "PennCraft", MessageBoxButton.OK, MessageBoxImage.Error);
             Shutdown(1);
             return;
         }
@@ -75,6 +85,11 @@ public partial class App : Application
             }
             var report = organize ? await Task.Run(() => new FirstRunOrganizer(store, desktop).Run()) : null;
             workspace = new WorkspaceController(this);
+            activationTimer.Tick += (_, _) =>
+            {
+                if (workspace.CanHandleActivation && instance?.TakeActivation() == true) workspace.OpenSettings();
+            };
+            activationTimer.Start();
             await workspace.OfferOrganizationAsync();
             if (report is not null) await workspace.OfferSharedShortcutsAsync();
             if (report is { Skipped.Length: > 0 })
@@ -100,7 +115,8 @@ public partial class App : Application
     protected override void OnExit(ExitEventArgs e)
     {
         workspace?.Dispose();
-        instanceLock?.Dispose();
+        activationTimer.Stop();
+        instance?.Dispose();
         installerMutex?.Dispose();
         base.OnExit(e);
     }

@@ -27,6 +27,14 @@ internal static class ReleaseSmokeTest
             window.Show();
             await window.ItemsReady;
             if (!window.SetItemScale(1.25) || !window.ToggleFold()) throw new InvalidOperationException("Smoke presentation failed.");
+            if (!window.SetItemSort(Items.ItemSortMode.Name, false)) throw new InvalidOperationException("Smoke sorting failed.");
+            await window.RefreshItemPresentationAsync();
+            if (store.Load().SortMode != Items.ItemSortMode.Name) throw new InvalidDataException("Smoke sort persistence failed.");
+            using (var instance = new ApplicationInstance(root, @"Local\PennCraft.Smoke." + Guid.NewGuid().ToString("N")))
+            {
+                // This event and lease are isolated from any real workspace.
+                if (instance.TakeActivation()) throw new InvalidOperationException("Unexpected smoke activation.");
+            }
             var original = window.CapturePresentation();
             var catalog = new SavedLayoutStore(workspace.SavedLayoutsPath);
             var saved = catalog.Add("Smoke", DesktopGeometry.DisplayLayoutStamp(), new() { ["Default"] = original });

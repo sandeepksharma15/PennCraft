@@ -22,6 +22,7 @@ public partial class MainWindow
     private async Task InitializeItemsAsync()
     {
         ItemGrid.ItemsSource = items;
+        StartItemPresentation();
         itemRefreshTimer.Tick += RefreshWatchedItems;
         if (IsPortal) { InitializePortal(); return; }
         foreach (var path in settings.ItemPaths) AddItemView(path);
@@ -62,6 +63,7 @@ public partial class MainWindow
     {
         itemsDisposed = true;
         portalTimer.Stop();
+        itemPresentationTimer.Stop();
         icons.Dispose();
         itemRefreshTimer.Stop();
         foreach (var watcher in itemWatchers) watcher.Dispose();
@@ -78,7 +80,7 @@ public partial class MainWindow
     private async Task LoadItemIconAsync(PenItem item)
     {
         var icon = await icons.LoadAsync(item.Path);
-        if (!itemsDisposed && items.Contains(item)) item.Icon = icon;
+        if (icon is not null && !itemsDisposed && items.Contains(item)) item.Icon = icon;
     }
 
     private void RefreshItemViews()
@@ -87,12 +89,8 @@ public partial class MainWindow
         foreach (var item in items.Where(item => !membership.Contains(item.Path)).ToArray()) items.Remove(item);
         var present = items.Select(item => item.Path).ToHashSet(StringComparer.OrdinalIgnoreCase);
         foreach (var path in DisplayPaths.Where(path => !present.Contains(path))) AddItemView(path);
-        var ordered = items.ToDictionary(item => item.Path, StringComparer.OrdinalIgnoreCase);
-        for (var index = 0; index < DisplayPaths.Length; index++)
-        {
-            var current = items.IndexOf(ordered[DisplayPaths[index]]);
-            if (current != index) items.Move(current, index);
-        }
+        if (settings.SortMode == ItemSortMode.None) ReorderItemViews(DisplayPaths);
+        else _ = ApplyItemSortAsync();
         UpdateEmptyHint();
     }
 

@@ -23,7 +23,7 @@ Windows 11 x64. Choose the per-user installer or extract the full portable ZIP. 
 
 First launch asks before organizing your desktop. Transfers move real files into hidden desktop storage; layouts capture presentation rather than backing up files. Uninstall retains settings and managed files. See the [guide](docs/beta-guide.md) for backup and recovery.
 
-Development on master adds [monitor profiles and display recovery](docs/milestone-0.16.md). The published beta.1 does not include them yet.
+Development on master adds [monitor profiles and display recovery](docs/milestone-0.16.md). It also adds [Settings, sorting and live Recycle Bin icons](docs/milestone-0.17.md). The published beta.1 does not include these development changes yet.
 
 ## Status
 

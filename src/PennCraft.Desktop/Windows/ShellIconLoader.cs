@@ -53,18 +53,12 @@ internal sealed partial class ShellIconLoader : IDisposable
 
     internal static BitmapSource? Load(string path)
     {
+        if (VirtualDesktopItem.IsRecycleBin(path)) return LoadRecycleBinIcon();
         var info = new ShellFileInfo();
-        nint pidl = 0;
         try
         {
             // Query the actual item so shortcuts retain their custom target icon.
-            nint result;
-            if (VirtualDesktopItem.IsRecycleBin(path))
-            {
-                Marshal.ThrowExceptionForHR(SHParseDisplayName(VirtualDesktopItem.RecycleBin, 0, out pidl, 0, out _));
-                result = SHGetFileInfo(pidl, 0, ref info, (uint)Marshal.SizeOf<ShellFileInfo>(), 0x108);
-            }
-            else result = SHGetFileInfo(path, 0, ref info, (uint)Marshal.SizeOf<ShellFileInfo>(), 0x100);
+            var result = SHGetFileInfo(path, 0, ref info, (uint)Marshal.SizeOf<ShellFileInfo>(), 0x100);
             if (result == 0 || info.Icon == 0) return null; // SHGFI_ICON | SHGFI_LARGEICON
             var bitmap = Imaging.CreateBitmapSourceFromHIcon(info.Icon, Int32Rect.Empty,
                 BitmapSizeOptions.FromWidthAndHeight(32, 32));
@@ -74,7 +68,6 @@ internal sealed partial class ShellIconLoader : IDisposable
         finally
         {
             if (info.Icon != 0) DestroyIcon(info.Icon);
-            if (pidl != 0) Marshal.FreeCoTaskMem(pidl);
         }
     }
 
@@ -104,11 +97,6 @@ internal sealed partial class ShellIconLoader : IDisposable
 
     [LibraryImport("shell32.dll", EntryPoint = "SHGetFileInfoW", StringMarshalling = StringMarshalling.Utf16)]
     private static partial nint SHGetFileInfo(string path, uint attributes, ref ShellFileInfo info, uint size, uint flags);
-
-    [LibraryImport("shell32.dll", StringMarshalling = StringMarshalling.Utf16)]
-    private static partial int SHParseDisplayName(string path, nint bind, out nint pidl, uint mask, out uint attributes);
-    [LibraryImport("shell32.dll", EntryPoint = "SHGetFileInfoW")]
-    private static partial nint SHGetFileInfo(nint pidl, uint attributes, ref ShellFileInfo info, uint size, uint flags);
 
     [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
