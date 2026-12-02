@@ -41,10 +41,15 @@ try {
     if (Test-Path -LiteralPath (Join-Path $install 'PennCraft.exe')) { throw 'Uninstall did not remove application binaries.' }
     if ([IO.File]::ReadAllText($sentinel) -ne 'settings must survive uninstall') { throw 'Uninstall changed user settings.' }
     if (GetStartupCommand) { throw 'Uninstall retained its startup entry.' }
-    RunInstaller $setup $arguments
+    # Inno can finish deleting its uninstaller after its launcher exits. Use a fresh
+    # directory for the independent portable-entry case so cleanup cannot race reinstall.
+    $otherInstall = Join-Path $root 'other-app'
+    $otherArguments = @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-', ('/DIR="' + $otherInstall + '"'))
+    RunInstaller $setup $otherArguments
+    if (-not (Test-Path -LiteralPath (Join-Path $otherInstall 'PennCraft.exe'))) { throw 'Second installation is missing.' }
     $portableStartup = '"D:\Portable\PennCraft.exe" --startup'
     New-ItemProperty -LiteralPath $runKey -Name PennCraft -Value $portableStartup -PropertyType String -Force | Out-Null
-    RunInstaller (Join-Path $install 'unins000.exe') @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART')
+    RunInstaller (Join-Path $otherInstall 'unins000.exe') @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART')
     if ((GetStartupCommand) -ne $portableStartup) { throw 'Uninstall removed another copy startup entry.' }
     Write-Host 'Verified install, installed-app smoke, reinstall, settings preservation and ownership-aware startup cleanup.'
 } finally {
