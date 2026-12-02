@@ -27,7 +27,7 @@ Development on master adds [monitor profiles and display recovery](docs/mileston
 
 ## Status
 
-Shell placement, Explorer restarts, virtual desktops, mixed-DPI monitors and third-party providers need wider manual testing. Tabs, multi-selection, workspace pages, monitor profiles and automatic updates are deferred. ARM64 and Windows 10 are not validated. Automated CI/package checks are distinct from interactive Windows 11 acceptance.
+Shell placement, Explorer restarts, virtual desktops, mixed-DPI monitors and third-party providers need wider manual testing. Tabs, multi-selection, workspace pages and automatic updates are deferred. ARM64 and Windows 10 are not validated. Automated CI/package checks are distinct from interactive Windows 11 acceptance.
 
 ## Build and contribute
 

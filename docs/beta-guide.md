@@ -57,7 +57,7 @@ Monitor profiles and automatic recovery of inaccessible Pens are described in [M
 
 - Desktop placement can vary after Explorer restarts, Win+D, display changes and virtual desktops.
 - Saved layouts require matching monitor topology, work areas and display scaling.
-- Multi-selection, tabs, workspace pages, monitor profiles and automatic updates are not included.
+- Multi-selection, tabs, workspace pages and automatic updates are not included.
 - Shell extensions and folder providers may differ from ordinary local files.
 - Automated package checks do not replace manual Windows 11 desktop testing.
 
