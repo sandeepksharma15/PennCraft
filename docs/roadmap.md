@@ -61,3 +61,7 @@ Associate saved layouts with exact monitor setups, offer confirmation when a mat
 ## Milestone 0.17
 
 Shared Settings with opt-in Windows startup and duplicate-launch activation, persistent per-container item sorting, and live empty/full Recycle Bin icons. Tabs remain deferred. See [usage and checks](milestone-0.17.md).
+
+## Milestone 0.18
+
+Published-release checking with daily/beta preferences, explicit verified downloads, reminder/skip controls and assisted installer handoff after workspace save. Portable ZIP replacement remains manual. Tabs remain deferred. See [usage and checks](milestone-0.18.md).

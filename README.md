@@ -8,7 +8,7 @@ PennCraft is an open-source Windows desktop organizer. Group files, shortcuts an
 
 ## Beta downloads
 
-[Download v0.1.0-beta.1](https://github.com/sandeepksharma15/PennCraft/releases/tag/v0.1.0-beta.1) · [Beta guide](docs/beta-guide.md) · [Report a problem](https://github.com/sandeepksharma15/PennCraft/issues/new/choose)
+[Download v0.1.0-beta.2](https://github.com/sandeepksharma15/PennCraft/releases/tag/v0.1.0-beta.2) · [Beta guide](docs/beta-guide.md) · [Report a problem](https://github.com/sandeepksharma15/PennCraft/issues/new/choose)
 
 Windows 11 x64. Choose the per-user installer or extract the full portable ZIP. Both include .NET. This unsigned beta may trigger Windows publisher/reputation warnings. Verify official downloads and checksums, and back up important files before testing.
 
@@ -18,16 +18,18 @@ Windows 11 x64. Choose the per-user installer or extract the full portable ZIP. 
 - Move items between desktop, Pens and live Folder Portals.
 - Use native Windows item commands.
 - Align containers with grid snapping and automatic layout.
-- Choose item size and opacity.
+- Choose item size, opacity and persistent sorting.
+- Configure sign-in startup and check for updates in Settings.
+- Recover Pens after display changes and link monitor profiles.
 - Save/restore named layouts with Undo.
 
 First launch asks before organizing your desktop. Transfers move real files into hidden desktop storage; layouts capture presentation rather than backing up files. Uninstall retains settings and managed files. See the [guide](docs/beta-guide.md) for backup and recovery.
 
-Development on master adds [monitor profiles and display recovery](docs/milestone-0.16.md). It also adds [Settings, sorting and live Recycle Bin icons](docs/milestone-0.17.md). The published beta.1 does not include these development changes yet.
+Beta.2 includes [monitor profiles](docs/milestone-0.16.md), [Settings, sorting and Recycle Bin refresh](docs/milestone-0.17.md), and [update checking with assisted installation](docs/milestone-0.18.md).
 
 ## Status
 
-Shell placement, Explorer restarts, virtual desktops, mixed-DPI monitors and third-party providers need wider manual testing. Tabs, multi-selection, workspace pages and automatic updates are deferred. ARM64 and Windows 10 are not validated. Automated CI/package checks are distinct from interactive Windows 11 acceptance.
+Shell placement, Explorer restarts, virtual desktops, mixed-DPI monitors and third-party providers need wider manual testing. Tabs, multi-selection, workspace pages and unattended installation are deferred. ARM64 and Windows 10 are not validated. Automated CI/package checks are distinct from interactive Windows 11 acceptance.
 
 ## Build and contribute
 

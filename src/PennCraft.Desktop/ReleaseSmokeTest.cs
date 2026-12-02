@@ -58,9 +58,13 @@ internal static class ReleaseSmokeTest
             finally { window.EndLayout(); }
             if (!store.Load().IsFolded || store.Load().IsVisible || File.ReadAllText(item) != "release smoke test")
                 throw new InvalidDataException("Smoke state verification failed.");
+            var releaseVersion = Updates.ReleaseVersion.Parse(AppInfo.Version) ?? throw new InvalidDataException("Invalid update version.");
+            var updatePreferences = new Updates.UpdatePreferencesStore(Path.Combine(root, "updates.json"), releaseVersion.IsPrerelease);
+            updatePreferences.Save(updatePreferences.Load() with { AutomaticChecks = false });
+            if (updatePreferences.Load().AutomaticChecks) throw new InvalidDataException("Smoke update preferences failed.");
             var runtimeLocal = File.Exists(Path.Combine(AppContext.BaseDirectory, "coreclr.dll"));
             if (!runtimeLocal) throw new InvalidOperationException("The release must contain its .NET runtime.");
-            return WriteReport(reportPath, new { Success = true, AppInfo.Version, SelfContained = runtimeLocal }) ? 0 : 1;
+            return WriteReport(reportPath, new { Success = true, AppInfo.Version, SelfContained = runtimeLocal, PackageKind = Updates.InstallationKind.Current().ToString() }) ? 0 : 1;
         }
         catch (Exception exception)
         {

@@ -181,6 +181,14 @@ public partial class MainWindow : Window
         ShowPen();
     }
 
+    internal bool FlushBeforeUpdate()
+    {
+        if (!CanExit) return false;
+        FinishEditing(commit: true);
+        saveTimer.Stop();
+        return SaveSettings();
+    }
+
     internal void ExitApplication()
     {
         exiting = true;

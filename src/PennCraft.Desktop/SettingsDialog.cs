@@ -14,12 +14,12 @@ internal sealed class SettingsDialog : Window
     internal readonly Button Apply = new() { Content = "Apply", MinWidth = 80, Margin = new Thickness(6) };
     internal readonly TextBlock Status = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 0) };
 
-    internal SettingsDialog(StartupPreference startup, bool creationEnabled, Func<bool, bool> saveCreation, Window? owner = null)
+    internal SettingsDialog(StartupPreference startup, bool creationEnabled, Func<bool, bool> saveCreation, Window? owner = null, Updates.UpdateManager? updates = null, Action<Updates.DownloadedUpdate>? installUpdate = null)
     {
         Title = "PennCraft Settings";
         Icon = AppInfo.CreateWindowIcon();
         Owner = owner;
-        Width = 480; Height = 350; MinWidth = 360; MinHeight = 280;
+        Width = 540; Height = updates is null ? 350 : 650; MinWidth = 360; MinHeight = 280;
         WindowStartupLocation = owner is null ? WindowStartupLocation.CenterScreen : WindowStartupLocation.CenterOwner;
         Creation.IsChecked = creationEnabled;
         var startupLoaded = false;
@@ -41,6 +41,8 @@ internal sealed class SettingsDialog : Window
         AutomationProperties.SetName(Creation, "Desktop rectangle creation");
         var close = new Button { Content = "Close", IsCancel = true, MinWidth = 80, Margin = new Thickness(6) };
         close.Click += (_, _) => Close();
+        var updatePanel = updates is null ? null : new UpdateSettingsPanel(updates, installUpdate ?? (_ => { }));
+        Closed += (_, _) => updatePanel?.Dispose();
         Apply.Click += (_, _) =>
         {
             try
@@ -57,6 +59,8 @@ internal sealed class SettingsDialog : Window
                     Status.Text = "Desktop creation could not be saved. The startup choice was applied.";
                     return;
                 }
+                if (updatePanel is not null && !updatePanel.SaveOptions())
+                { Status.Text = "Startup/desktop choices applied. Update preferences could not be saved; finish any update check or download first."; return; }
                 Status.Text = "Settings saved.";
             }
             catch (Exception exception) when (SettingsError(exception))
@@ -68,7 +72,9 @@ internal sealed class SettingsDialog : Window
         panel.Children.Add(new TextBlock { Text = "Settings apply to all Pens and Folder Portals.", TextWrapping = TextWrapping.Wrap });
         panel.Children.Add(Startup);
         panel.Children.Add(new TextBlock { Text = "Starts at sign-in for your Windows account. Windows Startup Apps can disable it. Keep a portable copy in a permanent folder.", TextWrapping = TextWrapping.Wrap });
-        panel.Children.Add(Creation); panel.Children.Add(buttons); panel.Children.Add(Status);
+        panel.Children.Add(Creation);
+        if (updatePanel is not null) panel.Children.Add(updatePanel);
+        panel.Children.Add(buttons); panel.Children.Add(Status);
         Content = new ScrollViewer { Content = panel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
     }
 

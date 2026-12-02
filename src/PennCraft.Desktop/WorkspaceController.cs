@@ -63,6 +63,7 @@ internal sealed partial class WorkspaceController : IDisposable
             () => { if (!WorkspaceBusy) CreatePen(null); }, () => settings.CreationEnabled, ToggleCreation, Exit, ArrangePens, UndoLayout, CanUndoLayout,
             SaveCurrentLayout, ManageSavedLayouts, UndoSavedLayout, CanUndoSavedLayout, () => new AboutDialog().ShowDialog(), ManageMonitorProfiles, RecoverPensToScreen, OpenSettings);
         StartDisplayMonitoring();
+        StartUpdates();
     }
 
     private MainWindow OpenPen(string id)
@@ -403,6 +404,9 @@ internal sealed partial class WorkspaceController : IDisposable
         disposed = true;
         iconTimer.Stop();
         displayTimer.Stop();
+        updateTimer.Stop();
+        updates?.Dispose();
+        updateHttp.Dispose();
         UpdateRecycleBinVisibility(false);
         DismissPreview();
         gesture.Dispose();

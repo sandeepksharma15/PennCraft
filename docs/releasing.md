@@ -15,7 +15,7 @@ Actions are pinned. Package building has read-only repository permissions. Only 
 
 ## Publish
 
-Creating **publish/vVERSION** from reviewed master is the deliberate publication trigger. Create publish/v0.1.0-beta.1 only when ready to publish that beta.
+Creating **publish/vVERSION** from reviewed master is the deliberate publication trigger. For beta.2, create publish/v0.1.0-beta.2 only after its reviewed master checks pass.
 
 Alternatively, run **Publish beta** from master: publish=false builds/verifies; publish=true publishes. The workflow requires a beta/rc version, a matching publication branch when applicable, and a source commit on master.
 
