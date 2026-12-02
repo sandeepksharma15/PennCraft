@@ -121,6 +121,7 @@ public partial class App : Application
         installerMutex?.Dispose();
         if (PendingInstaller is { } installer)
         {
+            PendingInstaller = null;
             using (installer)
             {
                 try { installer.Start(AppContext.BaseDirectory); }

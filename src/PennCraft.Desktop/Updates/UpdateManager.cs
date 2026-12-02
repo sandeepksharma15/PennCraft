@@ -83,7 +83,7 @@ internal sealed class UpdateManager : IDisposable
             Status = release is null ? $"PennCraft {current} is up to date for this update channel."
                 : $"PennCraft {release.Version} is available.";
         }
-        catch (Exception exception) when (Expected(exception))
+        catch (Exception exception)
         {
             if (!disposed)
             {
@@ -112,7 +112,7 @@ internal sealed class UpdateManager : IDisposable
                 ? "Download verified. Choose Install update when ready."
                 : "ZIP verified. Open its folder, exit PennCraft, and extract into a fresh permanent folder. Do not mix old and new DLLs.";
         }
-        catch (Exception exception) when (Expected(exception))
+        catch (Exception exception)
         {
             if (!disposed)
             {

@@ -66,6 +66,13 @@ internal sealed class UpdateClient(HttpClient http) : IUpdateClient
             try { File.Delete(temporary); }
             catch (IOException) { }
             catch (UnauthorizedAccessException) { }
+            if (!File.Exists(destination))
+            {
+                // Delete only this attempt's empty directory; never recursively delete cache contents.
+                try { Directory.Delete(staging); }
+                catch (IOException) { }
+                catch (UnauthorizedAccessException) { }
+            }
         }
     }
 
@@ -117,7 +124,7 @@ internal sealed class UpdateClient(HttpClient http) : IUpdateClient
         var buffer = new byte[65536];
         long total = 0;
         int count;
-        while ((count = await source.ReadAsync(buffer, cancellation).ConfigureAwait(false)) != 0)
+        while ((count = await source.ReadAsync(buffer.AsMemory(), cancellation).ConfigureAwait(false)) != 0)
         {
             total += count;
             if (total > maximum) throw new InvalidDataException("The update response exceeds its permitted size.");

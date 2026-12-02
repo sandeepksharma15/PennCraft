@@ -26,6 +26,17 @@ internal sealed partial class WorkspaceController
 
     private async void CheckUpdates(object? sender, EventArgs e)
     {
+        try { await CheckUpdatesAsync(); }
+        catch (Exception exception)
+        {
+            updateTimer.Stop();
+            Diagnostics.Write("Automatic update checking stopped: " + exception);
+            if (!disposed) updates?.Report("Automatic update checking stopped after an error. Check now or review desktop.log.");
+        }
+    }
+
+    private async Task CheckUpdatesAsync()
+    {
         if (disposed || installingUpdate || updates is null || !CanHandleActivation
             || System.Windows.Interop.ComponentDispatcher.IsThreadModal) return;
         await updates.CheckAsync(false);
@@ -38,6 +49,26 @@ internal sealed partial class WorkspaceController
     }
 
     private async void InstallUpdate(DownloadedUpdate download)
+    {
+        try { await InstallUpdateAsync(download); }
+        catch (Exception exception)
+        {
+            ClearPendingInstaller();
+            Diagnostics.Write("Update installation could not be prepared: " + exception);
+            if (!disposed) updates?.Report("Setup could not be prepared. The current installation was retained. " + exception.Message);
+        }
+    }
+
+    private void ClearPendingInstaller()
+    {
+        if (app is App pennCraft)
+        {
+            pennCraft.PendingInstaller?.Dispose();
+            pennCraft.PendingInstaller = null;
+        }
+    }
+
+    private async Task InstallUpdateAsync(DownloadedUpdate download)
     {
         if (disposed || installingUpdate || updates is null || updates.IsBusy
             || updates.Kind != UpdatePackageKind.Installer || !ReferenceEquals(updates.Downloaded, download)) return;
@@ -64,7 +95,7 @@ internal sealed partial class WorkspaceController
             app.Shutdown();
         }
         catch (Exception exception) when (UpdateManager.Expected(exception))
-        { updates.Report("The update could not be prepared. The current app is unchanged. " + exception.Message); }
+        { ClearPendingInstaller(); updates.Report("The update could not be prepared. The current app is unchanged. " + exception.Message); }
         finally { prepared?.Dispose(); installingUpdate = false; }
     }
 }

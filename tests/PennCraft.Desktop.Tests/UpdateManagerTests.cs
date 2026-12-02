@@ -122,6 +122,24 @@ public sealed class UpdateManagerTests : IDisposable
     }
 
     [Fact]
+    public async Task UnexpectedUpdaterFailuresRemainInsideTheOptionalFeature()
+    {
+        var client = new Client { Error = new System.Security.Cryptography.CryptographicException("Provider unavailable") };
+        using var manager = Manager(client);
+        await manager.CheckAsync(true);
+        Assert.False(manager.IsBusy);
+        Assert.Null(manager.Available);
+        Assert.Contains("Could not check", manager.Status);
+        client.Error = null;
+        await manager.CheckAsync(true);
+        client.Error = new System.Security.Cryptography.CryptographicException("Provider unavailable");
+        await manager.DownloadAsync();
+        Assert.False(manager.IsBusy);
+        Assert.Null(manager.Downloaded);
+        Assert.Contains("Nothing was installed", manager.Status);
+    }
+
+    [Fact]
     public async Task ConcurrentChecksAreCoalescedAndCancellationLeavesAppUsable()
     {
         var pending = new TaskCompletionSource<UpdateRelease?>(TaskCreationOptions.RunContinuationsAsynchronously);

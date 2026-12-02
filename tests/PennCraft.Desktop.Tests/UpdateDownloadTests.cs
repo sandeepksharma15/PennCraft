@@ -58,6 +58,7 @@ public sealed class UpdateDownloadTests : IDisposable
         }));
         await Assert.ThrowsAsync<InvalidDataException>(() => new UpdateClient(http).DownloadAsync(UpdateTestData.Release(original), root, null, CancellationToken.None));
         Assert.Empty(Directory.GetFiles(root, "*", SearchOption.AllDirectories));
+        Assert.Empty(Directory.GetDirectories(root));
     }
 
     [Fact]
@@ -71,6 +72,7 @@ public sealed class UpdateDownloadTests : IDisposable
         }));
         await Assert.ThrowsAsync<InvalidDataException>(() => new UpdateClient(http).DownloadAsync(UpdateTestData.Release(), root, null, CancellationToken.None));
         Assert.Empty(Directory.GetFiles(root, "*", SearchOption.AllDirectories));
+        Assert.Empty(Directory.GetDirectories(root));
         Assert.True(UpdateClient.AssetHost("release-assets.githubusercontent.com"));
         Assert.False(UpdateClient.AssetHost("github.com.example.com"));
     }
@@ -130,6 +132,7 @@ public sealed class UpdateDownloadTests : IDisposable
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => new UpdateClient(http).DownloadAsync(
             UpdateTestData.Release(new byte[100000]), root, null, cancellation.Token));
         Assert.Empty(Directory.GetFiles(root, "*", SearchOption.AllDirectories));
+        Assert.Empty(Directory.GetDirectories(root));
     }
 
     [Fact]
