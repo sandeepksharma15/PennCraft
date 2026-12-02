@@ -16,7 +16,7 @@ internal sealed class TrayCommands : IDisposable
     public TrayCommands(Dispatcher dispatcher, Func<IEnumerable<PenTrayEntry>> entries,
         Action showAll, Action hideAll, Action create, Func<bool> creationEnabled, Action toggleCreation, Action exit,
         Action? arrange = null, Action? undoLayout = null, Func<bool>? canUndoLayout = null,
-        Action? saveLayout = null, Action? manageLayouts = null, Action? undoRestore = null, Func<bool>? canUndoRestore = null, Action? about = null)
+        Action? saveLayout = null, Action? manageLayouts = null, Action? undoRestore = null, Func<bool>? canUndoRestore = null, Action? about = null, Action? monitorProfiles = null, Action? recoverPens = null)
     {
         void Add(Forms.ToolStripItemCollection target, string title, Action action) =>
             target.Add(title, null, (_, _) => dispatcher.InvokeAsync(action));
@@ -38,6 +38,8 @@ internal sealed class TrayCommands : IDisposable
                 var undo = menu.Items.Add("Undo last layout restore", null, (_, _) => dispatcher.InvokeAsync(undoRestore));
                 undo.Enabled = canUndoRestore?.Invoke() == true;
             }
+            if (monitorProfiles is not null) Add(menu.Items, "Monitor profiles…", monitorProfiles);
+            if (recoverPens is not null) Add(menu.Items, "Recover Pens to screen", recoverPens);
             foreach (var entry in entries())
             {
                 var pen = new Forms.ToolStripMenuItem(entry.Title) { Checked = entry.Visible };

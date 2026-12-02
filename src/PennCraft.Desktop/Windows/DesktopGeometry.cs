@@ -123,10 +123,7 @@ internal static partial class DesktopGeometry
                 throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
     }
 
-    internal static string DisplayLayoutStamp() => string.Join("|",
-        System.Windows.Forms.Screen.AllScreens.OrderBy(screen => screen.DeviceName, StringComparer.Ordinal)
-            .Select(screen => FormattableString.Invariant(
-                $"{screen.DeviceName}:{screen.Bounds.X},{screen.Bounds.Y},{screen.Bounds.Width},{screen.Bounds.Height}:{screen.WorkingArea.X},{screen.WorkingArea.Y},{screen.WorkingArea.Width},{screen.WorkingArea.Height}:{LayoutScale(screen)}")));
+    internal static string DisplayLayoutStamp() => CaptureDisplay().Stamp;
 
     private static double LayoutScale(System.Windows.Forms.Screen screen)
     {

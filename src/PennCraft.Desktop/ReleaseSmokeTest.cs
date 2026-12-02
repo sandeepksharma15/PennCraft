@@ -31,13 +31,19 @@ internal static class ReleaseSmokeTest
             var catalog = new SavedLayoutStore(workspace.SavedLayoutsPath);
             var saved = catalog.Add("Smoke", DesktopGeometry.DisplayLayoutStamp(), new() { ["Default"] = original });
             if (catalog.Load().Single().Id != saved.Id) throw new InvalidDataException("Smoke catalog read failed.");
+            var display = DesktopGeometry.CaptureDisplay();
+            var profiles = new MonitorProfileStore(workspace.MonitorProfilesPath);
+            profiles.Bind(display.Stamp, saved);
+            if (profiles.Load().Single().LayoutId != saved.Id) throw new InvalidDataException("Smoke profile read failed.");
+            var lost = original with { Bounds = original.Bounds with { X = 50000, Y = 50000 } };
+            var recovered = DisplayRecoveryPlanner.Plan(new Dictionary<string, LayoutPresentation> { ["Default"] = lost }, display)["Default"];
             var transaction = new SavedLayoutTransaction(workspace);
             window.BeginLayout();
             try
             {
                 if (!transaction.Execute(new() { ["Default"] = original }, () =>
                 {
-                    window.ApplyPresentation(original with { IsVisible = false });
+                    window.ApplyPresentation(recovered with { IsVisible = false });
                     return new() { ["Default"] = window.CapturePresentation() };
                 }, () => window.ApplyPresentation(original))) throw new IOException("Smoke restore failed.");
             }

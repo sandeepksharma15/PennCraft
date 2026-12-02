@@ -62,6 +62,8 @@ public partial class MainWindow
         layout.Items.Add(Command("Save current layout…", () => SaveLayoutRequested?.Invoke()));
         layout.Items.Add(Command("Saved layouts…", () => SavedLayoutsRequested?.Invoke()));
         layout.Items.Add(Command("Undo last layout restore", () => UndoSavedLayoutRequested?.Invoke(), () => CanUndoSavedLayout?.Invoke() == true));
+        layout.Items.Add(Command("Monitor profiles…", () => MonitorProfilesRequested?.Invoke()));
+        layout.Items.Add(Command("Recover Pens to screen", () => RecoverPensRequested?.Invoke()));
         menu.Items.Add(layout);
         menu.Items.Add(new Separator());
 

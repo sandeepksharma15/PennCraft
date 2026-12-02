@@ -5,6 +5,8 @@ namespace PennCraft.Desktop;
 
 public partial class MainWindow
 {
+    internal Action? MonitorProfilesRequested { get; set; }
+    internal Action? RecoverPensRequested { get; set; }
     internal Action? SaveLayoutRequested { get; set; }
     internal Action? SavedLayoutsRequested { get; set; }
     internal Action? UndoSavedLayoutRequested { get; set; }

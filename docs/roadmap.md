@@ -53,3 +53,7 @@ Named saved layouts capture container presentation, with restore, rename/delete,
 ## First public beta — 0.1.0-beta.1
 
 Branding, version/About, opt-in first-run organization, error logging, unsigned self-contained Windows x64 installer/portable packages, checksums and verified prerelease automation. See [beta guide](beta-guide.md) and [release process](releasing.md). Tabs remain deferred.
+
+## Milestone 0.16
+
+Associate saved layouts with exact monitor setups, offer confirmation when a matching setup returns, and automatically recover inaccessible Pens without unhiding containers or overwriting saved arrangements. Tabs remain deferred. See [usage and checks](milestone-0.16.md).
