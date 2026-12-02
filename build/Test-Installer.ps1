@@ -31,7 +31,7 @@ $ownedStartup = '"' + (Join-Path $install 'PennCraft.exe') + '" --startup'
 try {
     $arguments = @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-', ('/DIR="' + $install + '"'), ('/LOG="' + (Join-Path $results 'install.log') + '"'))
     RunInstaller $setup $arguments
-    & (Join-Path $PSScriptRoot 'Invoke-Smoke.ps1') -ExecutablePath (Join-Path $install 'PennCraft.exe') -ExpectedVersion $version -ReportPath (Join-Path $results 'installed.json')
+    & (Join-Path $PSScriptRoot 'Invoke-Smoke.ps1') -ExecutablePath (Join-Path $install 'PennCraft.exe') -ExpectedVersion $version -ReportPath (Join-Path $results 'installed.json') -ExpectedKind Installer
     New-Item -Path $runKey -Force | Out-Null
     New-ItemProperty -LiteralPath $runKey -Name PennCraft -Value $ownedStartup -PropertyType String -Force | Out-Null
     RunInstaller $setup $arguments

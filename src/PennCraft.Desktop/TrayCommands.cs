@@ -12,12 +12,15 @@ internal sealed class TrayCommands : IDisposable
     private readonly Forms.NotifyIcon icon;
     private readonly Icon trayIcon = AppInfo.CreateTrayIcon();
     private readonly Forms.ContextMenuStrip menu = new();
+    private readonly Dispatcher dispatcher;
+    private Action? notificationAction;
 
     public TrayCommands(Dispatcher dispatcher, Func<IEnumerable<PenTrayEntry>> entries,
         Action showAll, Action hideAll, Action create, Func<bool> creationEnabled, Action toggleCreation, Action exit,
         Action? arrange = null, Action? undoLayout = null, Func<bool>? canUndoLayout = null,
         Action? saveLayout = null, Action? manageLayouts = null, Action? undoRestore = null, Func<bool>? canUndoRestore = null, Action? about = null, Action? monitorProfiles = null, Action? recoverPens = null, Action? settings = null)
     {
+        this.dispatcher = dispatcher;
         void Add(Forms.ToolStripItemCollection target, string title, Action action) =>
             target.Add(title, null, (_, _) => dispatcher.InvokeAsync(action));
         menu.Opening += (_, e) =>
@@ -63,7 +66,14 @@ internal sealed class TrayCommands : IDisposable
         {
             Icon = trayIcon, Text = $"PennCraft {AppInfo.Version}", ContextMenuStrip = menu, Visible = true
         };
+        icon.BalloonTipClicked += (_, _) => { if (notificationAction is { } action) dispatcher.InvokeAsync(action); };
         icon.DoubleClick += (_, _) => dispatcher.InvokeAsync(settings ?? showAll);
+    }
+
+    internal void NotifyUpdate(string version, Action openSettings)
+    {
+        notificationAction = openSettings;
+        icon.ShowBalloonTip(6000, "PennCraft update available", $"Version {version} is available. Open Settings to review and download it.", Forms.ToolTipIcon.Info);
     }
 
     public void Dispose()

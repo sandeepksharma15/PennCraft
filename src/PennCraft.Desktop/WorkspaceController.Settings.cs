@@ -25,7 +25,7 @@ internal sealed partial class WorkspaceController
         {
             DismissPreview();
             settingsDialog = new SettingsDialog(new StartupPreference(new StartupRegistration(), Environment.ProcessPath ?? string.Empty),
-                settings.CreationEnabled, SaveCreationPreference, LayoutDialogOwner);
+                settings.CreationEnabled, SaveCreationPreference, LayoutDialogOwner, updates, InstallUpdate);
             settingsDialog.ShowDialog();
         }
         finally { settingsDialog = null; layoutBusy = false; }

@@ -46,7 +46,7 @@ $info | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $OutputDir
 Copy-Item -LiteralPath (Join-Path $OutputDirectory 'BUILDINFO.json') -Destination (Join-Path $publish 'BUILDINFO.json')
 $smokeDir = Join-Path $repoRoot 'artifacts/test-results'
 New-Item -ItemType Directory -Path $smokeDir -Force | Out-Null
-& (Join-Path $PSScriptRoot 'Invoke-Smoke.ps1') -ExecutablePath (Join-Path $publish 'PennCraft.exe') -ExpectedVersion $version -ReportPath (Join-Path $smokeDir 'published.json')
+& (Join-Path $PSScriptRoot 'Invoke-Smoke.ps1') -ExecutablePath (Join-Path $publish 'PennCraft.exe') -ExpectedVersion $version -ReportPath (Join-Path $smokeDir 'published.json') -ExpectedKind Portable
 $iscc = Join-Path ([Environment]::GetEnvironmentVariable('ProgramFiles(x86)')) 'Inno Setup 6/ISCC.exe'
 if (-not (Test-Path -LiteralPath $iscc)) { throw 'Install Inno Setup 6 before building the installer.' }
 & $iscc "/DAppVersion=$version" "/DFileVersion=$fileVersion" "/DPackageSource=$publish" "/DPackageOutput=$OutputDirectory" (Join-Path $PSScriptRoot 'PennCraft.iss')
@@ -54,7 +54,7 @@ if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $setup)) { throw 'Insta
 Compress-Archive -LiteralPath $publish -DestinationPath $zip -CompressionLevel Optimal
 $extract = Join-Path $stageRoot 'portable-check'
 Expand-Archive -LiteralPath $zip -DestinationPath $extract
-& (Join-Path $PSScriptRoot 'Invoke-Smoke.ps1') -ExecutablePath (Join-Path (Join-Path $extract $baseName) 'PennCraft.exe') -ExpectedVersion $version -ReportPath (Join-Path $smokeDir 'portable.json')
+& (Join-Path $PSScriptRoot 'Invoke-Smoke.ps1') -ExecutablePath (Join-Path (Join-Path $extract $baseName) 'PennCraft.exe') -ExpectedVersion $version -ReportPath (Join-Path $smokeDir 'portable.json') -ExpectedKind Portable
 $hashes = foreach ($asset in @($zip, $setup, (Join-Path $OutputDirectory 'BUILDINFO.json'))) {
     $hash = (Get-FileHash -LiteralPath $asset -Algorithm SHA256).Hash.ToLowerInvariant()
     "$hash  $([IO.Path]::GetFileName($asset))"

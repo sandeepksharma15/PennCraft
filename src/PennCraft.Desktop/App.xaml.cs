@@ -14,6 +14,7 @@ public partial class App : Application
     private Mutex? installerMutex;
     private WorkspaceController? workspace;
     private bool reportingFailure;
+    internal Updates.PreparedInstaller? PendingInstaller { get; set; }
 
     protected override async void OnStartup(StartupEventArgs e)
     {
@@ -118,6 +119,20 @@ public partial class App : Application
         activationTimer.Stop();
         instance?.Dispose();
         installerMutex?.Dispose();
+        if (PendingInstaller is { } installer)
+        {
+            PendingInstaller = null;
+            using (installer)
+            {
+                try { installer.Start(AppContext.BaseDirectory); }
+                catch (Exception exception) when (Updates.UpdateManager.Expected(exception) || exception is System.ComponentModel.Win32Exception)
+                {
+                    Diagnostics.Write("Update setup did not start: " + exception);
+                    MessageBox.Show("Setup could not be started. The current installation and saved workspace were retained. "
+                        + "Reopen PennCraft or run the downloaded installer manually from: " + installer.Path, "PennCraft");
+                }
+            }
+        }
         base.OnExit(e);
     }
 }
