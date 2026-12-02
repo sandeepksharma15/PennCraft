@@ -16,7 +16,7 @@ internal sealed class TrayCommands : IDisposable
     public TrayCommands(Dispatcher dispatcher, Func<IEnumerable<PenTrayEntry>> entries,
         Action showAll, Action hideAll, Action create, Func<bool> creationEnabled, Action toggleCreation, Action exit,
         Action? arrange = null, Action? undoLayout = null, Func<bool>? canUndoLayout = null,
-        Action? saveLayout = null, Action? manageLayouts = null, Action? undoRestore = null, Func<bool>? canUndoRestore = null, Action? about = null, Action? monitorProfiles = null, Action? recoverPens = null)
+        Action? saveLayout = null, Action? manageLayouts = null, Action? undoRestore = null, Func<bool>? canUndoRestore = null, Action? about = null, Action? monitorProfiles = null, Action? recoverPens = null, Action? settings = null)
     {
         void Add(Forms.ToolStripItemCollection target, string title, Action action) =>
             target.Add(title, null, (_, _) => dispatcher.InvokeAsync(action));
@@ -54,6 +54,7 @@ internal sealed class TrayCommands : IDisposable
             var gesture = new Forms.ToolStripMenuItem("Desktop rectangle creation") { Checked = creationEnabled() };
             gesture.Click += (_, _) => dispatcher.InvokeAsync(toggleCreation);
             menu.Items.Add(gesture);
+            if (settings is not null) Add(menu.Items, "Settings…", settings);
             if (about is not null) Add(menu.Items, "About PennCraft…", about);
             Add(menu.Items, "Exit PennCraft", exit);
             e.Cancel = false;
@@ -62,7 +63,7 @@ internal sealed class TrayCommands : IDisposable
         {
             Icon = trayIcon, Text = $"PennCraft {AppInfo.Version}", ContextMenuStrip = menu, Visible = true
         };
-        icon.DoubleClick += (_, _) => dispatcher.InvokeAsync(showAll);
+        icon.DoubleClick += (_, _) => dispatcher.InvokeAsync(settings ?? showAll);
     }
 
     public void Dispose()

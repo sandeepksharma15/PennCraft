@@ -48,3 +48,19 @@ Name: "{autodesktop}\PennCraft"; Filename: "{app}\PennCraft.exe"; Tasks: desktop
 [Run]
 Filename: "{app}\PennCraft.exe"; Description: "Launch PennCraft"; Flags: nowait postinstall skipifsilent
 ; No UninstallDelete section: settings and managed desktop files belong to the user.
+
+[Code]
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+var
+  StartupCommand: String;
+  OwnedCommand: String;
+begin
+  if CurUninstallStep = usUninstall then
+  begin
+    OwnedCommand := '"' + ExpandConstant('{app}\PennCraft.exe') + '" --startup';
+    if RegQueryStringValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Run',
+      'PennCraft', StartupCommand) then
+      if CompareText(StartupCommand, OwnedCommand) = 0 then
+        RegDeleteValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Run', 'PennCraft');
+  end;
+end;

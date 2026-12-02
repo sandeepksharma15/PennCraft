@@ -54,6 +54,28 @@ public partial class MainWindow
         view.Items.Add(opacity);
         menu.Items.Add(view);
 
+        var sort = new MenuItem { Header = "Sort by" };
+        foreach (var mode in Enum.GetValues<Items.ItemSortMode>())
+        {
+            var title = mode switch
+            {
+                Items.ItemSortMode.None => "Original order",
+                Items.ItemSortMode.DateModified => "Date modified",
+                _ => mode.ToString()
+            };
+            var option = Command(title, () => SetItemSort(mode, mode is Items.ItemSortMode.Size or Items.ItemSortMode.DateModified));
+            option.IsCheckable = true;
+            option.IsChecked = settings.SortMode == mode;
+            sort.Items.Add(option);
+        }
+        sort.Items.Add(new Separator());
+        var reverse = Command("Descending", () => SetItemSort(settings.SortMode, !settings.SortDescending),
+            () => settings.SortMode != Items.ItemSortMode.None);
+        reverse.IsCheckable = true;
+        reverse.IsChecked = settings.SortDescending;
+        sort.Items.Add(reverse);
+        menu.Items.Add(sort);
+
         var layout = new MenuItem { Header = "Layout" };
         layout.Items.Add(Command("Arrange Pens automatically", () => ArrangeRequested?.Invoke(), () => CanArrange));
         layout.Items.Add(Command("Undo last automatic layout", () => UndoLayoutRequested?.Invoke(), () => CanUndoLayout?.Invoke() == true));
@@ -88,6 +110,7 @@ public partial class MainWindow
                     : ShellItemLauncher.Open(moves.StorageDirectory) ?? string.Empty;
         }));
         menu.Items.Add(new Separator());
+        menu.Items.Add(Command("Settings…", () => SettingsRequested?.Invoke()));
         menu.Items.Add(Command("Hide Pen", HidePen));
         var delete = Command(IsPortal ? "Delete Folder Portal…" : "Delete Pen…",
             () => DeleteRequested?.Invoke(this), () => IsPortal || settings.ItemPaths.Length == 0);

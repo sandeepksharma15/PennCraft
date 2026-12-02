@@ -19,6 +19,8 @@ public sealed record PenSettings
     public double Height { get; init; } = 300;
     public double BackgroundOpacity { get; init; } = 0.78;
     public double ItemScale { get; init; } = 1;
+    public ItemSortMode SortMode { get; init; }
+    public bool SortDescending { get; init; }
     public bool IsVisible { get; init; } = true;
     public bool IsFolded { get; init; }
     public string? PortalFolder { get; init; }
@@ -28,6 +30,7 @@ public sealed record PenSettings
     public PenSettings Normalize() => this with
     {
         ItemScale = PenItemScale.Normalize(ItemScale),
+        SortMode = Enum.IsDefined(SortMode) ? SortMode : ItemSortMode.None,
         ItemPaths = PenMembership.Normalize(ItemPaths),
         TrackedItems = ItemTracking.Normalize(ItemPaths ?? [], TrackedItems),
         Title = string.IsNullOrWhiteSpace(Title) ? "Programs" : Title.Trim()[..Math.Min(Title.Trim().Length, 80)],
