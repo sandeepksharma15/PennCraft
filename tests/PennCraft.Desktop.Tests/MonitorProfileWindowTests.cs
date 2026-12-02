@@ -66,7 +66,7 @@ public sealed class MonitorProfileWindowTests
             var dialog = new MonitorProfilesDialog(profiles, layouts, display, () => stamp, window);
             try
             {
-                var panel = (StackPanel)dialog.Content;
+                var panel = (StackPanel)((ScrollViewer)dialog.Content).Content;
                 var buttons = panel.Children.OfType<Button>().ToArray();
                 Assert.True(buttons[0].IsEnabled);
                 Assert.False(buttons[1].IsEnabled);

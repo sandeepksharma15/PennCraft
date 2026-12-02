@@ -12,7 +12,7 @@ internal sealed class MonitorProfilesDialog : Window
     private readonly DisplayConfiguration display;
     private readonly Func<string> currentStamp;
     private readonly ComboBox choices = new() { DisplayMemberPath = nameof(SavedLayout.Name), MinWidth = 240 };
-    private readonly ListBox bindings = new() { DisplayMemberPath = nameof(MonitorProfileRow.Label), MinHeight = 100 };
+    private readonly ListBox bindings = new() { DisplayMemberPath = nameof(MonitorProfileRow.Label), MinHeight = 100, MaxHeight = 160 };
     private readonly TextBlock status = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 8) };
     private readonly Button link;
     private readonly Button remove;
@@ -30,8 +30,10 @@ internal sealed class MonitorProfilesDialog : Window
         System.Windows.Automation.AutomationProperties.SetName(bindings, "Linked monitor profiles");
         if (owner is not null) Owner = owner;
         Width = 560;
-        SizeToContent = SizeToContent.Height;
-        ResizeMode = ResizeMode.NoResize;
+        Height = 480;
+        MinHeight = 320;
+        MinWidth = 420;
+        ResizeMode = ResizeMode.CanResize;
         ShowInTaskbar = false;
         WindowStartupLocation = owner is null ? WindowStartupLocation.CenterScreen : WindowStartupLocation.CenterOwner;
         var panel = new StackPanel { Margin = new Thickness(16) };
@@ -56,7 +58,7 @@ internal sealed class MonitorProfilesDialog : Window
             TextWrapping = TextWrapping.Wrap
         });
         panel.Children.Add(new Button { Content = "Close", IsCancel = true, IsDefault = true, Margin = new Thickness(0, 12, 0, 0), Padding = new Thickness(8) });
-        Content = panel;
+        Content = new ScrollViewer { Content = panel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
         choices.SelectionChanged += (_, _) => link.IsEnabled = choices.SelectedItem is SavedLayout;
         bindings.SelectionChanged += (_, _) => remove.IsEnabled = bindings.SelectedItem is MonitorProfileRow;
         Reload();
