@@ -20,7 +20,13 @@ function RunInstaller([string]$exe, [string[]]$arguments) {
     } finally { $process.Dispose() }
 }
 $runKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
-$previousStartup = Get-ItemPropertyValue -LiteralPath $runKey -Name PennCraft -ErrorAction SilentlyContinue
+function GetStartupCommand {
+    $key = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Software\Microsoft\Windows\CurrentVersion\Run')
+    if ($null -eq $key) { return $null }
+    try { return $key.GetValue('PennCraft', $null, [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames) }
+    finally { $key.Dispose() }
+}
+$previousStartup = GetStartupCommand
 $ownedStartup = '"' + (Join-Path $install 'PennCraft.exe') + '" --startup'
 try {
     $arguments = @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-', ('/DIR="' + $install + '"'), ('/LOG="' + (Join-Path $results 'install.log') + '"'))
@@ -29,17 +35,17 @@ try {
     New-Item -Path $runKey -Force | Out-Null
     New-ItemProperty -LiteralPath $runKey -Name PennCraft -Value $ownedStartup -PropertyType String -Force | Out-Null
     RunInstaller $setup $arguments
-    if ((Get-ItemPropertyValue -LiteralPath $runKey -Name PennCraft) -ne $ownedStartup) { throw 'Reinstall changed startup preference.' }
+    if ((GetStartupCommand) -ne $ownedStartup) { throw 'Reinstall changed startup preference.' }
     if ([IO.File]::ReadAllText($sentinel) -ne 'settings must survive uninstall') { throw 'Update changed user settings.' }
     RunInstaller (Join-Path $install 'unins000.exe') @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', ('/LOG="' + (Join-Path $results 'uninstall.log') + '"'))
     if (Test-Path -LiteralPath (Join-Path $install 'PennCraft.exe')) { throw 'Uninstall did not remove application binaries.' }
     if ([IO.File]::ReadAllText($sentinel) -ne 'settings must survive uninstall') { throw 'Uninstall changed user settings.' }
-    if (Get-ItemPropertyValue -LiteralPath $runKey -Name PennCraft -ErrorAction SilentlyContinue) { throw 'Uninstall retained its startup entry.' }
+    if (GetStartupCommand) { throw 'Uninstall retained its startup entry.' }
     RunInstaller $setup $arguments
     $portableStartup = '"D:\Portable\PennCraft.exe" --startup'
     New-ItemProperty -LiteralPath $runKey -Name PennCraft -Value $portableStartup -PropertyType String -Force | Out-Null
     RunInstaller (Join-Path $install 'unins000.exe') @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART')
-    if ((Get-ItemPropertyValue -LiteralPath $runKey -Name PennCraft) -ne $portableStartup) { throw 'Uninstall removed another copy startup entry.' }
+    if ((GetStartupCommand) -ne $portableStartup) { throw 'Uninstall removed another copy startup entry.' }
     Write-Host 'Verified install, installed-app smoke, reinstall, settings preservation and ownership-aware startup cleanup.'
 } finally {
     if ($null -ne $previousStartup) {
