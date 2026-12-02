@@ -47,6 +47,7 @@ internal sealed partial class WorkspaceController : IDisposable
         savedLayoutTransaction = new SavedLayoutTransaction(store);
         savedLayoutTransaction.Recover();
         savedLayouts = new SavedLayoutStore(store.SavedLayoutsPath);
+        monitorProfiles = new MonitorProfileStore(store.MonitorProfilesPath);
         transfers = new PenTransferCoordinator(store, desktop, () => pens);
         transfers.Recover();
         foreach (var id in settings.PenIds) OpenPen(id);
@@ -60,7 +61,8 @@ internal sealed partial class WorkspaceController : IDisposable
             () => pens.Select(pen => new PenTrayEntry(pen.PenTitle, pen.UserVisible, pen.ShowPen, pen.HidePen, pen.ResetPosition)),
             () => pens.ForEach(pen => pen.ShowPen()), () => pens.ForEach(pen => pen.HidePen()),
             () => { if (!WorkspaceBusy) CreatePen(null); }, () => settings.CreationEnabled, ToggleCreation, Exit, ArrangePens, UndoLayout, CanUndoLayout,
-            SaveCurrentLayout, ManageSavedLayouts, UndoSavedLayout, CanUndoSavedLayout, () => new AboutDialog().ShowDialog());
+            SaveCurrentLayout, ManageSavedLayouts, UndoSavedLayout, CanUndoSavedLayout, () => new AboutDialog().ShowDialog(), ManageMonitorProfiles, RecoverPensToScreen);
+        StartDisplayMonitoring();
     }
 
     private MainWindow OpenPen(string id)
@@ -76,6 +78,8 @@ internal sealed partial class WorkspaceController : IDisposable
         pen.SavedLayoutsRequested = ManageSavedLayouts;
         pen.UndoSavedLayoutRequested = UndoSavedLayout;
         pen.CanUndoSavedLayout = CanUndoSavedLayout;
+        pen.MonitorProfilesRequested = ManageMonitorProfiles;
+        pen.RecoverPensRequested = RecoverPensToScreen;
         pens.Add(pen);
         pen.SettingsSaved += (_, _) => RearmOrganizationOffer(pen);
         pen.Show();
@@ -405,6 +409,7 @@ internal sealed partial class WorkspaceController : IDisposable
         if (disposed) return;
         disposed = true;
         iconTimer.Stop();
+        displayTimer.Stop();
         UpdateRecycleBinVisibility(false);
         DismissPreview();
         gesture.Dispose();

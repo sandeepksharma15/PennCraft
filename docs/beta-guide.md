@@ -49,11 +49,15 @@ The installer asks you to exit a running PennCraft before update or uninstall. I
 
 To restore a backup, exit first and restore settings and managed storage as a matched pair. Keep a copy of the current state before replacing anything. Do not delete recovery journals to clear an error.
 
+## Development builds after beta.1
+
+Monitor profiles and automatic recovery of inaccessible Pens are described in [Milestone 0.16](milestone-0.16.md). These are not part of the published beta.1.
+
 ## Limitations and support
 
 - Desktop placement can vary after Explorer restarts, Win+D, display changes and virtual desktops.
 - Saved layouts require matching monitor topology, work areas and display scaling.
-- Multi-selection, tabs, workspace pages, monitor profiles and automatic updates are not included.
+- Multi-selection, tabs, workspace pages and automatic updates are not included.
 - Shell extensions and folder providers may differ from ordinary local files.
 - Automated package checks do not replace manual Windows 11 desktop testing.
 

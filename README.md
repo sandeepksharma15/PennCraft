@@ -23,9 +23,11 @@ Windows 11 x64. Choose the per-user installer or extract the full portable ZIP. 
 
 First launch asks before organizing your desktop. Transfers move real files into hidden desktop storage; layouts capture presentation rather than backing up files. Uninstall retains settings and managed files. See the [guide](docs/beta-guide.md) for backup and recovery.
 
+Development on master adds [monitor profiles and display recovery](docs/milestone-0.16.md). The published beta.1 does not include them yet.
+
 ## Status
 
-Shell placement, Explorer restarts, virtual desktops, mixed-DPI monitors and third-party providers need wider manual testing. Tabs, multi-selection, workspace pages, monitor profiles and automatic updates are deferred. ARM64 and Windows 10 are not validated. Automated CI/package checks are distinct from interactive Windows 11 acceptance.
+Shell placement, Explorer restarts, virtual desktops, mixed-DPI monitors and third-party providers need wider manual testing. Tabs, multi-selection, workspace pages and automatic updates are deferred. ARM64 and Windows 10 are not validated. Automated CI/package checks are distinct from interactive Windows 11 acceptance.
 
 ## Build and contribute
 
