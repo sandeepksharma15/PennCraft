@@ -37,6 +37,7 @@ internal sealed partial class WorkspaceController
             || System.Windows.Interop.ComponentDispatcher.IsThreadModal) return;
 
         // Complete before showing any modal UI: the dispatcher can reenter while a prompt is open.
+        var offerProfile = displayChanges.IsNewSetup;
         displayChanges.Complete(display.Stamp);
         SavedLayout? offered = null;
         layoutBusy = true;
@@ -52,6 +53,7 @@ internal sealed partial class WorkspaceController
                 undoSavedLayout = null;
                 current = pens.ToDictionary(pen => pen.PenId, pen => pen.CapturePresentation());
             }
+            if (!offerProfile) return; // A query retry must not repeat a declined offer for an unchanged setup.
             var binding = monitorProfiles.Load().SingleOrDefault(profile => profile.DisplayStamp == display.Stamp);
             if (binding is null) return;
             offered = savedLayouts.Load().SingleOrDefault(layout => layout.Id == binding.LayoutId

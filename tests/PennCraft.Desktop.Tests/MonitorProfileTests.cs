@@ -107,7 +107,13 @@ public sealed class MonitorProfileTests
         tracker.Complete("A");
         tracker.Unavailable();
         Assert.False(tracker.Observe("A"));
-        Assert.True(tracker.Observe("A"));
+        Assert.True(tracker.Observe("A")); // Recovery is retried after fresh stable reads.
+        Assert.False(tracker.IsNewSetup); // The same configuration must not repeat a declined profile offer.
+        tracker.Complete("A");
+        Assert.False(tracker.Observe("A"));
+        Assert.False(tracker.Observe("B"));
+        Assert.True(tracker.Observe("B"));
+        Assert.True(tracker.IsNewSetup);
     }
 
     [Fact]

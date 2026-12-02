@@ -76,24 +76,26 @@ internal sealed class DisplayChangeTracker
     private string? candidate;
     private int samples;
     private string? completed;
+    private bool retryRecovery;
+    internal bool IsNewSetup => candidate != completed;
 
     internal bool Observe(string stamp)
     {
         if (candidate != stamp) { candidate = stamp; samples = 1; }
         else samples = Math.Min(2, samples + 1);
-        return samples >= 2 && candidate != completed;
+        return samples >= 2 && (candidate != completed || retryRecovery);
     }
 
     internal void Unavailable()
     {
         candidate = null;
         samples = 0;
-        completed = null;
+        retryRecovery = true;
     }
 
     internal void Complete(string stamp)
     {
-        if (candidate == stamp && samples >= 2) completed = stamp;
+        if (candidate == stamp && samples >= 2) { completed = stamp; retryRecovery = false; }
     }
 }
 
