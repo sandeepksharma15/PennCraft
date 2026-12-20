@@ -6,6 +6,8 @@ PennCraft is an open-source Windows desktop organizer. Group files, shortcuts an
 
 <img src="src/PennCraft.Desktop/Assets/PennCraft.png" alt="PennCraft icon" width="96"/>
 
+![PennCraft’s System Pen grouping the Recycle Bin and Windows utility shortcuts](docs/images/penncraft-system-pen.png)
+
 ## Beta downloads
 
 [Download v0.1.0-beta.2](https://github.com/sandeepksharma15/PennCraft/releases/tag/v0.1.0-beta.2) · [Beta guide](docs/beta-guide.md) · [Report a problem](https://github.com/sandeepksharma15/PennCraft/issues/new/choose)
